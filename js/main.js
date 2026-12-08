@@ -8,16 +8,35 @@ document.addEventListener("DOMContentLoaded", () => {
   const primaryNav = document.querySelector("[data-primary-nav]");
 
   if (navToggle && primaryNav) {
+    const closeNav = () => {
+      primaryNav.classList.remove("open");
+      document.body.classList.remove("nav-open");
+      navToggle.setAttribute("aria-expanded", "false");
+    };
+
     navToggle.addEventListener("click", () => {
       const isOpen = primaryNav.classList.toggle("open");
+      document.body.classList.toggle("nav-open", isOpen);
       navToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    primaryNav.querySelectorAll("a:not(.dropdown-toggle)").forEach((link) => {
+      link.addEventListener("click", () => {
+        if (window.innerWidth <= 1080) closeNav();
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && primaryNav.classList.contains("open")) {
+        closeNav();
+      }
     });
   }
 
   /* 2. Mobile Dropdown Toggles */
   document.querySelectorAll(".nav-item > .dropdown-toggle").forEach((toggle) => {
     toggle.addEventListener("click", (e) => {
-      if (window.innerWidth <= 900) {
+      if (window.innerWidth <= 1080) {
         e.preventDefault();
         toggle.parentElement.classList.toggle("open");
       }
